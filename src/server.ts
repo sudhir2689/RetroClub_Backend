@@ -29,7 +29,7 @@ async function mainEntryFunction() {
 
   const configuredOrigins = (
     process.env.CORS_ORIGIN ||
-    "https://retroclub1.netlify.app,http://localhost:3000,http://localhost:5173"
+    "https://retro-club1.vercel.app,https://retroclub1.netlify.app,http://localhost:3000,http://localhost:5173"
   )
     .split(",")
     .map((origin) => origin.trim().replace(/\/$/, ""))
@@ -45,13 +45,15 @@ async function mainEntryFunction() {
 
         const normalized = origin.trim().replace(/\/$/, "");
 
+        const isVercel =
+          /^https:\/\/([a-zA-Z0-9-]+\.)*vercel\.app$/i.test(normalized);
         const isNetlify =
           /^https:\/\/([a-zA-Z0-9-]+\.)*netlify\.app$/i.test(normalized);
         const isLocalhost =
           /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(normalized);
         const isConfigured = configuredOrigins.includes(normalized);
 
-        if (isNetlify || isLocalhost || isConfigured) {
+        if (isVercel || isNetlify || isLocalhost || isConfigured) {
           return callback(null, true);
         }
 
