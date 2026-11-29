@@ -11,6 +11,7 @@ import { Promo } from "../../models/Promo";
 import { razorpay, toSubUnits } from "../../utils/razorpay";
 import { Order } from "../../models/Order";
 import { ok } from "../../utils/envelope";
+import { calculateDeliveryInfo } from "../../utils/delivery";
 import crypto from "crypto";
 
 type UserAddressRow = {
@@ -165,7 +166,9 @@ customerCheckoutRouter.post(
       discountAmount = Math.round((subTotal * foundPromo.percentage) / 100);
     }
 
-    const totalAmount = Math.max(subTotal - discountAmount, 0);
+    const deliveryInfo = calculateDeliveryInfo(selectedAddress.postalCode);
+    const deliveryFee = deliveryInfo.isValid ? deliveryInfo.fee : 0;
+    const totalAmount = Math.max(subTotal - discountAmount, 0) + deliveryFee;
 
     let razorpayOrder;
     try {
@@ -199,6 +202,8 @@ customerCheckoutRouter.post(
       totalItems,
       deliveryName: selectedAddress.fullName || "Customer",
       deliveryAddress: deliveryAddress || "N/A",
+      deliveryPincode: selectedAddress.postalCode || "",
+      deliveryFee,
       promoCode: appliedPromoCode,
       discountAmount,
       totalAmount,
@@ -219,6 +224,7 @@ customerCheckoutRouter.post(
           _id: String(order._id),
           totalItems,
           discountAmount,
+          deliveryFee,
           totalAmount,
         },
       }),

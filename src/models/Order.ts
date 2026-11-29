@@ -24,6 +24,8 @@ export type Order = {
   totalItems: number;
   deliveryName: string;
   deliveryAddress: string;
+  deliveryPincode?: string;
+  deliveryFee?: number;
   promoCode?: string;
   discountAmount: number;
   totalAmount: number;
@@ -104,6 +106,16 @@ const OrderSchema = new Schema<Order>(
       type: String,
       required: true,
       trim: true,
+    },
+    deliveryPincode: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    deliveryFee: {
+      type: Number,
+      default: 0,
+      min: 0,
     },
     promoCode: {
       type: String,

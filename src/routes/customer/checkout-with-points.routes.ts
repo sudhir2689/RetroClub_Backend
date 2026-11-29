@@ -10,6 +10,7 @@ import { Cart } from "../../models/Cart";
 import { AppError } from "../../utils/AppError";
 import { Promo } from "../../models/Promo";
 import { Order } from "../../models/Order";
+import { calculateDeliveryInfo } from "../../utils/delivery";
 
 type UserAddressRow = {
   _id: Types.ObjectId;
@@ -183,7 +184,9 @@ customerCheckoutWithPointsRouter.post(
       discountAmount = Math.round((subTotal * foundPromo.percentage) / 100);
     }
 
-    const totalAmount = Math.max(subTotal - discountAmount, 0);
+    const deliveryInfo = calculateDeliveryInfo(selectedAddress.postalCode);
+    const deliveryFee = deliveryInfo.isValid ? deliveryInfo.fee : 0;
+    const totalAmount = Math.max(subTotal - discountAmount, 0) + deliveryFee;
 
     if (totalAmount > foundUser.points) {
       throw new AppError(400, "Not enough points for this order");
@@ -266,6 +269,8 @@ customerCheckoutWithPointsRouter.post(
         totalItems,
         deliveryName: selectedAddress.fullName,
         deliveryAddress,
+        deliveryPincode: selectedAddress.postalCode || "",
+        deliveryFee,
         promoCode: appliedPromoCode,
         discountAmount,
         totalAmount,
