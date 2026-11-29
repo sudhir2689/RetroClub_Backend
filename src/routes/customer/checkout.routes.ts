@@ -8,7 +8,7 @@ import { User } from "../../models/User";
 import { Cart } from "../../models/Cart";
 import { AppError } from "../../utils/AppError";
 import { Promo } from "../../models/Promo";
-import { razorpay, toSubUnits } from "../../utils/razorpay";
+import { getCleanEnv, razorpay, toSubUnits } from "../../utils/razorpay";
 import { Order } from "../../models/Order";
 import { ok } from "../../utils/envelope";
 import { calculateDeliveryInfo } from "../../utils/delivery";
@@ -183,7 +183,11 @@ customerCheckoutRouter.post(
         rzpErr?.error?.description ||
         rzpErr?.message ||
         "Failed to create Razorpay order";
-      throw new AppError(400, `Razorpay error: ${rzpDesc}`);
+      const hint =
+        rzpDesc === "Authentication failed"
+          ? "Razorpay error: Authentication failed. Please check that RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET match in your Render environment variables (no extra spaces/quotes, and both from Test or both from Live mode)."
+          : `Razorpay error: ${rzpDesc}`;
+      throw new AppError(400, hint);
     }
 
     const deliveryAddress = [
@@ -215,7 +219,7 @@ customerCheckoutRouter.post(
     res.json(
       ok({
         razorpay: {
-          keyId: process.env.RAZORPAY_KEY_ID,
+          keyId: getCleanEnv("RAZORPAY_KEY_ID"),
           orderId: razorpayOrder.id,
           amount: razorpayOrder.amount,
           currency: razorpayOrder.currency,
@@ -259,7 +263,7 @@ customerCheckoutRouter.post(
     }
 
     const signature = crypto
-      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET || "")
+      .createHmac("sha256", getCleanEnv("RAZORPAY_KEY_SECRET"))
       .update(`${razorpayOrderId}|${razorpayPaymentId}`)
       .digest("hex");
 
