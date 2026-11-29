@@ -9,6 +9,12 @@ const addressSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    phone: {
+      type: String,
+      required: false,
+      default: "",
+      trim: true,
+    },
     address: {
       type: String,
       required: true,

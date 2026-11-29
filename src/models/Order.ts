@@ -23,6 +23,7 @@ export type Order = {
   items: OrderItem[];
   totalItems: number;
   deliveryName: string;
+  deliveryPhone?: string;
   deliveryAddress: string;
   deliveryPincode?: string;
   deliveryFee?: number;
@@ -100,6 +101,11 @@ const OrderSchema = new Schema<Order>(
     deliveryName: {
       type: String,
       required: true,
+      trim: true,
+    },
+    deliveryPhone: {
+      type: String,
+      default: "",
       trim: true,
     },
     deliveryAddress: {

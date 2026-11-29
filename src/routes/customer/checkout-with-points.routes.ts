@@ -15,6 +15,7 @@ import { calculateDeliveryInfo } from "../../utils/delivery";
 type UserAddressRow = {
   _id: Types.ObjectId;
   fullName: string;
+  phone?: string;
   address: string;
   state: string;
   postalCode: string;
@@ -268,6 +269,7 @@ customerCheckoutWithPointsRouter.post(
         items,
         totalItems,
         deliveryName: selectedAddress.fullName,
+        deliveryPhone: selectedAddress.phone || "",
         deliveryAddress,
         deliveryPincode: selectedAddress.postalCode || "",
         deliveryFee,

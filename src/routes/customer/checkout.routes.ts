@@ -17,6 +17,7 @@ import crypto from "crypto";
 type UserAddressRow = {
   _id: Types.ObjectId;
   fullName: string;
+  phone?: string;
   address: string;
   state: string;
   postalCode: string;
@@ -205,6 +206,7 @@ customerCheckoutRouter.post(
       items,
       totalItems,
       deliveryName: selectedAddress.fullName || "Customer",
+      deliveryPhone: selectedAddress.phone || "",
       deliveryAddress: deliveryAddress || "N/A",
       deliveryPincode: selectedAddress.postalCode || "",
       deliveryFee,

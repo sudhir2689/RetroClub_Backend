@@ -9,6 +9,7 @@ import { AppError } from "../../utils/AppError";
 type AddressItem = {
   _id?: string;
   fullName: string;
+  phone?: string;
   address: string;
   state: string;
   postalCode: string;
@@ -19,6 +20,7 @@ function mapAddress(item: AddressItem) {
   return {
     _id: String(item._id || ""),
     fullName: item.fullName,
+    phone: item.phone || "",
     address: item.address,
     state: item.state,
     postalCode: item.postalCode,
@@ -55,6 +57,7 @@ customerAddressRouter.post(
   asyncHandler(async (req: Request, res: Response) => {
     const dbUser = await getDbUserFromReq(req);
     const fullName = String(req.body.fullName || "").trim();
+    const phone = String(req.body.phone || req.body.phoneNumber || "").trim();
     const address = String(req.body.address || "").trim();
     const state = String(req.body.state || "").trim();
     const postalCode = String(req.body.postalCode || "").trim();
@@ -81,6 +84,7 @@ customerAddressRouter.post(
 
     addresses.push({
       fullName,
+      phone,
       address,
       state,
       postalCode,
@@ -106,6 +110,7 @@ customerAddressRouter.patch(
     requireText(addressId, "Address id is required");
 
     const fullName = String(req.body.fullName || "").trim();
+    const phone = String(req.body.phone || req.body.phoneNumber || "").trim();
     const address = String(req.body.address || "").trim();
     const state = String(req.body.state || "").trim();
     const postalCode = String(req.body.postalCode || "").trim();
@@ -139,6 +144,7 @@ customerAddressRouter.patch(
     }
 
     getAddressTheUserWantToEdit.fullName = fullName;
+    getAddressTheUserWantToEdit.phone = phone;
     getAddressTheUserWantToEdit.address = address;
     getAddressTheUserWantToEdit.state = state;
     getAddressTheUserWantToEdit.postalCode = postalCode;
