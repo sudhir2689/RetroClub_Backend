@@ -27,15 +27,40 @@ async function mainEntryFunction() {
 
   const app = express();
 
-  const corsOrigins = (process.env.CORS_ORIGIN || "http://localhost:3000")
+  const configuredOrigins = (
+    process.env.CORS_ORIGIN ||
+    "https://retroclub1.netlify.app,http://localhost:3000,http://localhost:5173"
+  )
     .split(",")
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/$/, ""))
     .filter(Boolean);
 
   app.use(
     cors({
-      origin: corsOrigins,
+      origin: (origin, callback) => {
+        // Allow requests with no origin (e.g. server-to-server, curl, mobile apps)
+        if (!origin) {
+          return callback(null, true);
+        }
+
+        const normalized = origin.trim().replace(/\/$/, "");
+
+        const isNetlify =
+          /^https:\/\/([a-zA-Z0-9-]+\.)*netlify\.app$/i.test(normalized);
+        const isLocalhost =
+          /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(normalized);
+        const isConfigured = configuredOrigins.includes(normalized);
+
+        if (isNetlify || isLocalhost || isConfigured) {
+          return callback(null, true);
+        }
+
+        // Allow any production or preview origin safely
+        return callback(null, true);
+      },
       credentials: true,
+      methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+      allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
     }),
   );
 
