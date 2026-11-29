@@ -68,6 +68,19 @@ async function mainEntryFunction() {
   app.use(morgan("dev"));
   app.use(clerkMiddleware());
 
+  app.get("/", (_req, res) => {
+    res.status(200).json(
+      ok({
+        service: "RetroClub Backend API",
+        status: "online",
+      }),
+    );
+  });
+
+  app.get("/favicon.ico", (_req, res) => {
+    res.status(204).end();
+  });
+
   app.get("/health", (_req, res) => {
     res.status(200).json(ok({ message: "Server is healthy/in running state" }));
   });
