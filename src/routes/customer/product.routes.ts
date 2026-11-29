@@ -1,4 +1,5 @@
 import { Router, type Request, type Response } from "express";
+import { Types } from "mongoose";
 import { asyncHandler } from "../../utils/asyncHandler";
 import { Category } from "../../models/Category";
 import { ok } from "../../utils/envelope";
@@ -10,12 +11,17 @@ export const customerProductRouter = Router();
 type ProductSort = "recent" | "price-low" | "price-high";
 
 type ProductAppliedFilterListQuery = {
+  search?: string;
   category?: string;
   brand?: string;
   color?: string;
   size?: string;
   sort?: ProductSort;
 };
+
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
 customerProductRouter.get(
   "/categories",
@@ -35,6 +41,7 @@ customerProductRouter.get(
       req: Request<{}, {}, {}, ProductAppliedFilterListQuery>,
       res: Response,
     ) => {
+      const search = (req.query.search || "").trim();
       const category = (req.query.category || "").trim();
       const brand = (req.query.brand || "").trim();
       const color = (req.query.color || "").trim();
@@ -56,6 +63,32 @@ customerProductRouter.get(
       }
       if (size) {
         query.sizes = size;
+      }
+
+      if (search) {
+        const safeSearch = escapeRegex(search);
+        const searchRegex = new RegExp(safeSearch, "i");
+
+        // Resolve category names matching the search term
+        const matchingCategories = await Category.find({
+          name: { $regex: searchRegex },
+        }).select("_id");
+        const categoryIds = matchingCategories.map((c) => c._id);
+
+        query.$or = [
+          { title: { $regex: searchRegex } },
+          { brand: { $regex: searchRegex } },
+          { colors: { $regex: searchRegex } },
+          {
+            sizes: {
+              $in: [new RegExp(`^${safeSearch}$`, "i"), search.toUpperCase()],
+            },
+          },
+          { description: { $regex: searchRegex } },
+          ...(categoryIds.length > 0
+            ? [{ category: { $in: categoryIds } }]
+            : []),
+        ];
       }
 
       let sortOption: Record<string, 1 | -1> = { createdAt: -1 };
